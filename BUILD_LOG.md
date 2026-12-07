@@ -261,3 +261,14 @@ All 8 stages were built in one long session on 2026-12-07. The team asked Claude
 - The team owner's account was made admin.
 - Tested: a new sign-up that sent `role: admin, plan: pro` still came out user/free, with 2 interviews left and a 403 on the testing log. The same account as admin showed unlimited interviews, the admin badge and pricing note, a 200 on the testing log, and ignored the downgrade. The test account was then deleted.
 - Removed the stale "Up to 5-minute interviews" line from the Pro list (interviews have no timer now).
+
+## GitHub + Vercel deployment (2026-12-08)
+
+- Public repo: https://github.com/Saroash3/ai-interview-coach. Before pushing, scanned for secrets; only `.env.example` placeholders are committed, and `.env.local` and `.vercel` are gitignored.
+- Deployed with the Vercel CLI: https://ai-interview-coach-swart-ten.vercel.app. Production env vars were added from `.env.local` without printing them. Production has its own new `SESSION_SECRET`.
+- Found in production: from Vercel, calls to busy models sometimes hung instead of failing fast (locally they failed in about 1 second). One stuck call blocked the whole serial queue, and an MCQ request ran past 200 seconds.
+- Fix:
+  - Each model call is capped at 30 seconds (`AI_CALL_TIMEOUT_MS`). A timeout counts as 'slow' and that model is skipped for 5 minutes.
+  - A whole request is capped at 150 seconds (`AI_TOTAL_BUDGET_MS`), after which the user sees "busy, try again".
+  - AI routes set `maxDuration = 300`.
+- Note: the AI queue and rate limit live in memory, per serverless instance. That's fine for a prototype, but separate instances don't share cooldowns.

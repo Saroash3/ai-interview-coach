@@ -65,7 +65,7 @@ function modelState(model: string): ModelState {
 
 // ---------- Reading Google's errors ----------
 
-export type Failure = 'daily' | 'rate' | 'busy' | 'unavailable' | 'other';
+export type Failure = 'daily' | 'rate' | 'busy' | 'slow' | 'unavailable' | 'other';
 
 export function classifyAiError(err: unknown): Failure {
   const e = err as { status?: number; message?: string };
@@ -74,7 +74,9 @@ export function classifyAiError(err: unknown): Failure {
   if (status === 429 || /RESOURCE_EXHAUSTED/.test(msg)) {
     return /PerDay|per day|daily/i.test(msg) ? 'daily' : 'rate';
   }
-  if (status === 503 || status === 500 || status === 504 || /UNAVAILABLE|high demand|overloaded|timed out|DEADLINE_EXCEEDED/i.test(msg)) return 'busy';
+  if (status === 503 || status === 500 || status === 504 || /DEADLINE_EXCEEDED/.test(msg)) return 'busy';
+  if (/UNAVAILABLE|high demand|overloaded/i.test(msg)) return 'busy';
+  if (/timed out/i.test(msg)) return 'slow';
   if (status === 404 || status === 400 || status === 403) return 'unavailable';
   return 'other';
 }
@@ -157,6 +159,7 @@ async function runWithFallback<T>(tier: AiTier, call: (model: string) => Promise
         if (kind === 'daily') m.exhaustedDay = today;
         if (kind === 'rate') m.coolUntil = Date.now() + Math.max(AI_MODEL_COOLDOWN_MS.perMinuteLimit, suggestedDelayMs(err));
         if (kind === 'busy' || kind === 'other') m.coolUntil = Date.now() + AI_MODEL_COOLDOWN_MS.busy;
+        if (kind === 'slow') m.coolUntil = Date.now() + AI_MODEL_COOLDOWN_MS.slow;
         if (kind === 'unavailable') m.coolUntil = Date.now() + AI_MODEL_COOLDOWN_MS.unavailable;
         // Log only the model and the kind of failure (never prompts, resumes or answers).
         console.warn(`[ai] ${tier}: ${name} failed (${kind}), trying the next model`);

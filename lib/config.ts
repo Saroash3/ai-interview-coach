@@ -98,6 +98,7 @@ export const AI_LIMITS_PER_MODEL = { requestsPerMinute: 10, requestsPerDay: 250 
 // How long to skip a model after it fails, before trying it again.
 export const AI_MODEL_COOLDOWN_MS = {
   busy: 30 * 1000, // 503 "high demand"
+  slow: 5 * 60 * 1000, // timed out: skip it for a while so the next requests go straight to a model that answers
   perMinuteLimit: 60 * 1000, // 429 per-minute quota
   unavailable: 10 * 60 * 1000, // 404 / 400 / 403: model missing or refuses our request
 };
@@ -111,7 +112,7 @@ export const AI_MAX_RETRIES = 3;
 export const AI_BACKOFF_START_MS = 2000; // 2s, 4s, 8s
 // One call to one model may take at most this long; a model that hangs is treated as busy
 // and the next model is tried. Without this, one stuck call would block the whole queue.
-export const AI_CALL_TIMEOUT_MS = 45_000;
+export const AI_CALL_TIMEOUT_MS = 30_000;
 // Give up on a whole request (all models, all retries) after this long and show "busy, try again".
 // Kept under the Vercel route limit (maxDuration = 300 s on AI routes).
 export const AI_TOTAL_BUDGET_MS = 150_000;
