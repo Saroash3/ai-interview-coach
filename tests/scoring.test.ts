@@ -148,6 +148,7 @@ describe('AI error classification (model fallback)', async () => {
     expect(classifyAiError({ status: 429, message: 'quotaId: GenerateRequestsPerMinutePerProjectPerModel-FreeTier' })).toBe('rate');
     expect(classifyAiError({ status: 404, message: 'model is no longer available' })).toBe('unavailable');
     expect(classifyAiError({ message: '{"error":{"code":503,"status":"UNAVAILABLE"}}' })).toBe('busy');
+    expect(classifyAiError(new Error('AI call timed out after 45s'))).toBe('busy');
     expect(classifyAiError(new Error('fetch failed'))).toBe('other');
   });
 });

@@ -14,6 +14,9 @@ import { interviewCreateSchema, type ParsedResume } from '@/lib/schemas';
 import { questionMix } from '@/lib/scoring';
 import { interviewListItem } from '@/lib/views';
 
+// AI calls can take a while (model fallback + retries); allow up to 5 minutes on Vercel.
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   return handle(async () => {
     const user = await getCurrentUser();

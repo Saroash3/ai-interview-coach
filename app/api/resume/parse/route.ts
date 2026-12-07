@@ -10,6 +10,9 @@ import { MAX_PDF_BYTES, pdfToText } from '@/lib/pdf';
 import { checkAiRateLimit } from '@/lib/rateLimit';
 import { resumeTextSchema } from '@/lib/schemas';
 
+// AI calls can take a while (model fallback + retries); allow up to 5 minutes on Vercel.
+export const maxDuration = 300;
+
 export async function POST(request: Request) {
   return handle(async () => {
     const userId = await requireUserId();

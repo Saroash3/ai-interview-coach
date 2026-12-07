@@ -9,6 +9,9 @@ import { checkAiRateLimit } from '@/lib/rateLimit';
 import { answerSchema } from '@/lib/schemas';
 import { isEmptyAnswer } from '@/lib/scoring';
 
+// AI calls can take a while (model fallback + retries); allow up to 5 minutes on Vercel.
+export const maxDuration = 300;
+
 export async function POST(request: Request, ctx: RouteContext<'/api/interviews/[id]/answer'>) {
   return handle(async () => {
     const userId = await requireUserId();

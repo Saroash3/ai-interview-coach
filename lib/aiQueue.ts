@@ -13,7 +13,7 @@
 //   6. only when nothing works does the user see a friendly error.
 // ============================================================
 
-import { AI_BACKOFF_START_MS, AI_LIMITS_PER_MODEL, AI_MAX_RETRIES, AI_MODEL_COOLDOWN_MS, AI_MODELS } from './config';
+import { AI_BACKOFF_START_MS, AI_CALL_TIMEOUT_MS, AI_TOTAL_BUDGET_MS, AI_LIMITS_PER_MODEL, AI_MAX_RETRIES, AI_MODEL_COOLDOWN_MS, AI_MODELS } from './config';
 
 export type AiTier = 'main' | 'fast';
 
@@ -74,7 +74,7 @@ export function classifyAiError(err: unknown): Failure {
   if (status === 429 || /RESOURCE_EXHAUSTED/.test(msg)) {
     return /PerDay|per day|daily/i.test(msg) ? 'daily' : 'rate';
   }
-  if (status === 503 || status === 500 || /UNAVAILABLE|high demand|overloaded/i.test(msg)) return 'busy';
+  if (status === 503 || status === 500 || status === 504 || /UNAVAILABLE|high demand|overloaded|timed out|DEADLINE_EXCEEDED/i.test(msg)) return 'busy';
   if (status === 404 || status === 400 || status === 403) return 'unavailable';
   return 'other';
 }
@@ -84,6 +84,15 @@ function suggestedDelayMs(err: unknown): number {
   const msg = (err as { message?: string })?.message ?? '';
   const m = msg.match(/retryDelay"?\s*[:=]\s*"?(\d+(?:\.\d+)?)s/);
   return m ? Math.ceil(parseFloat(m[1]) * 1000) : 0;
+}
+
+// A promise that fails if `p` takes longer than `ms`.
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`AI call timed out after ${Math.round(ms / 1000)}s`)), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
 }
 
 // ---------- The queue ----------
@@ -110,6 +119,8 @@ async function runWithFallback<T>(tier: AiTier, call: (model: string) => Promise
   const models = AI_MODELS[tier];
   if (models.length === 0) throw new Error(`No AI models configured for "${tier}". Set AI_MODEL_${tier.toUpperCase()} in .env.local.`);
   let lastError: unknown = null;
+  const startedAt = Date.now();
+  const outOfTime = () => Date.now() - startedAt > AI_TOTAL_BUDGET_MS;
 
   for (let round = 0; round <= AI_MAX_RETRIES; round++) {
     const today = pacificDay();
@@ -129,6 +140,7 @@ async function runWithFallback<T>(tier: AiTier, call: (model: string) => Promise
     const candidates = ready.length > 0 ? ready : round === AI_MAX_RETRIES ? usable : [];
 
     for (const name of candidates) {
+      if (outOfTime()) break;
       const m = modelState(name);
       // Space out calls to the same model: at most `requestsPerMinute` per minute.
       const wait = m.lastCallAt + Math.ceil(60000 / AI_LIMITS_PER_MODEL.requestsPerMinute) - Date.now();
@@ -136,7 +148,7 @@ async function runWithFallback<T>(tier: AiTier, call: (model: string) => Promise
       m.lastCallAt = Date.now();
       m.usedToday += 1;
       try {
-        const result = await call(name);
+        const result = await withTimeout(call(name), AI_CALL_TIMEOUT_MS);
         if (name !== models[0]) console.info(`[ai] ${tier}: answered by fallback model ${name}`);
         return { result, model: name };
       } catch (err) {
@@ -151,6 +163,7 @@ async function runWithFallback<T>(tier: AiTier, call: (model: string) => Promise
       }
     }
 
+    if (outOfTime()) break;
     if (round < AI_MAX_RETRIES) await sleep(AI_BACKOFF_START_MS * 2 ** round);
   }
 

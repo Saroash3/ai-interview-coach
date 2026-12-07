@@ -109,6 +109,12 @@ export const COMPANY_RESEARCH_ENABLED = process.env.ENABLE_COMPANY_RESEARCH === 
 // If EVERY model in the list fails, wait and go through the list again, up to this many times.
 export const AI_MAX_RETRIES = 3;
 export const AI_BACKOFF_START_MS = 2000; // 2s, 4s, 8s
+// One call to one model may take at most this long; a model that hangs is treated as busy
+// and the next model is tried. Without this, one stuck call would block the whole queue.
+export const AI_CALL_TIMEOUT_MS = 45_000;
+// Give up on a whole request (all models, all retries) after this long and show "busy, try again".
+// Kept under the Vercel route limit (maxDuration = 300 s on AI routes).
+export const AI_TOTAL_BUDGET_MS = 150_000;
 
 // Simple per-user limit on our AI routes (protects the shared free quota).
 export const USER_AI_REQUESTS_PER_10_MIN = 40;
