@@ -1,0 +1,14 @@
+# secrets
+.env*
+!.env.example
+
+# dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel CLI link
+.vercel

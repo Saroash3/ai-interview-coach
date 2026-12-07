@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* ============================================================
+   Colours: the "Vesper" dark palette chosen by the team.
+   Use the Tailwind names (bg-surface, text-muted, text-primary ...)
+   in components, never raw hex codes.
+   Every text colour here passes WCAG AA (4.5:1) on bg and surface.
+   ============================================================ */
+:root {
+  --bg: #101010;
+  --surface: #161616;
+  --surface-alt: #1c1c1c;
+  --border: #656565;
+  --border-soft: #2a2a2a;
+  --text: #ffffff;
+  --text-muted: #a0a0a0;
+  --primary: #ffc799;
+  --primary-hover: #ffcfa7;
+  --primary-text: #101010;
+  --accent: #99ffe4;
+  --success: #99ffe4;
+  --success-bg: #2e403b;
+  --warning: #ffd580;
+  --warning-bg: #403829;
+  --danger: #ff8080;
+  --danger-bg: #402929;
+  --info: #8cb4ff;
+  --info-bg: #2b3240;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-line: var(--border);
+  --color-line-soft: var(--border-soft);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--primary-text);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ---------- Reusable building blocks ----------
+   Buttons are used as two classes: "btn btn-primary", "btn btn-secondary" ... */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .card {
+    @apply rounded-2xl border border-line-soft bg-surface p-5 sm:p-6;
+  }
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50;
+    touch-action: manipulation;
+  }
+  .btn-primary {
+    @apply bg-primary text-on-primary hover:bg-primary-hover;
+  }
+  .btn-secondary {
+    @apply border border-line bg-surface-alt text-fg hover:border-primary;
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-surface-alt hover:text-fg;
+  }
+  .btn-danger {
+    @apply border border-danger/60 bg-danger-bg text-danger hover:border-danger;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-fg;
+  }
+  .hint {
+    @apply mt-1 text-sm text-muted;
+  }
+  .field-error {
+    @apply mt-1 text-sm text-danger;
+  }
+  .input {
+    @apply min-h-11 w-full rounded-xl border border-line bg-surface-alt px-3.5 py-2.5 text-base text-fg placeholder:text-muted/80 focus:border-primary focus:outline-none;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line-soft bg-surface-alt px-2.5 py-1 text-xs font-medium text-muted;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

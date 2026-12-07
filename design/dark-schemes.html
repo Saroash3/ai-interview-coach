@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Coach Dark Themes</title>
+<!-- One font for every scheme (ui-ux-pro-max pairing "Friendly SaaS"). System fonts are the fallback. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   PART 1: THE PICKER'S OWN INTERFACE
+   Neutral greys only, so it never competes with the schemes.
+   ===================================================================== */
+:root{color-scheme:light;--c-bg:#f4f4f3;--c-panel:#ffffff;--c-line:#d4d4d1;--c-ink:#18181b;--c-mute:#57575d;--c-soft:#ebebe9;--c-focus:#1f6feb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--c-bg);color:var(--c-ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--c-focus);outline-offset:2px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--c-ink);color:#fff;padding:10px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:12px}
+.pad{padding-inline:max(4vw,16px)}
+.wrap{max-width:1360px;margin:0 auto}
+.c-head{padding-block:28px 8px}
+.c-head h1{font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0}
+.c-head p{margin:8px 0 0;color:var(--c-mute);max-width:62em}
+.c-tools{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--c-bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--c-line);padding-block:12px}
+.c-tools .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--c-panel);border:1px solid var(--c-line);border-radius:10px}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:7px;background:none;color:var(--c-mute);font-weight:600;cursor:pointer;white-space:nowrap}
+.seg button:hover{background:var(--c-soft);color:var(--c-ink)}
+.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:var(--c-ink);color:#fff}
+.c-count{margin-left:auto;color:var(--c-mute);font-size:14px}
+.cbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--c-line);background:var(--c-panel);color:var(--c-ink);font-weight:600;cursor:pointer;white-space:nowrap;text-decoration:none}
+.cbtn:hover{background:var(--c-soft)}
+.cbtn.dark{background:var(--c-ink);border-color:var(--c-ink);color:#fff}
+.cbtn.dark:hover{background:#3a3a40}
+.cbtn:disabled{opacity:.45;cursor:not-allowed}
+.cbtn svg{width:18px;height:18px}
+.ico-btn{width:44px;padding:0}
+
+/* gallery */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:20px;padding-block:22px 120px}
+.card{background:var(--c-panel);border:1px solid var(--c-line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.sel{outline:3px solid var(--c-ink);outline-offset:-1px}
+.card-open{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.card-body{padding:14px 16px 16px;display:grid;gap:10px;flex:1;align-content:start}
+.card-top{display:flex;align-items:flex-start;gap:8px}
+.card-top h2{font-size:19px;line-height:1.2;margin:0;letter-spacing:-.01em}
+.card-top .num{color:var(--c-mute);font-weight:600;font-size:14px;margin-right:4px}
+.card-top .star{margin-left:auto;flex:none}
+.mood{margin:0;color:var(--c-mute);font-size:14.5px;line-height:1.45}
+.meta{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--c-soft);color:#3a3a40;white-space:nowrap}
+.pill.pass{background:#e3f4e8;color:#14532d}
+.pill.fail{background:#fde2e2;color:#8a1c1c}
+.sw{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--c-line)}
+.sw i{display:block}
+.card-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card-act .cbtn{flex:1}
+.card-act .cbtn.dark{flex-basis:100%}
+.cmp{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600;cursor:pointer;padding-right:6px}
+.cmp input{width:20px;height:20px;accent-color:var(--c-ink);margin:0;cursor:pointer}
+.cmp:has(input:disabled){opacity:.45;cursor:not-allowed}
+.star[aria-pressed=true]{background:#fff6d6;border-color:#c99a00}
+.star[aria-pressed=true] svg{fill:#a87f00;stroke:#a87f00}
+.empty{grid-column:1/-1;background:var(--c-panel);border:1px dashed var(--c-line);border-radius:14px;padding:40px 24px;text-align:center;color:var(--c-mute)}
+.empty b{display:block;color:var(--c-ink);font-size:18px;margin-bottom:4px}
+
+/* compare bar */
+.cbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--c-ink);color:#fff;padding:12px max(4vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;transform:translateY(110%);transition:transform .25s}
+.cbar.show{transform:none}
+.cbar p{margin:0;flex:1;min-width:12em;font-weight:600}
+.cbar .cbtn{background:#fff;color:var(--c-ink);border-color:#fff}
+.cbar .cbtn.ghost{background:transparent;color:#fff;border-color:#6b6b72}
+
+/* preview + compare views */
+.vbar{position:sticky;top:0;z-index:25;background:var(--c-panel);border-bottom:1px solid var(--c-line);padding-block:10px}
+.vbar .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vbar h2{font-size:18px;margin:0 8px;flex:1;min-width:10em;line-height:1.2}
+.vbar h2 small{display:block;font-size:13px;color:var(--c-mute);font-weight:500}
+.vbar h2:focus{outline:none}
+@media(max-width:600px){.vbar h2{order:9;flex-basis:100%;margin:4px 0 0}}
+.pv{max-width:1400px;margin:0 auto;padding:18px max(2vw,8px) 60px}
+.pv .sample{border-radius:14px;border:1px solid var(--c-line);overflow:hidden}
+.cmpgrid{display:grid;gap:14px;padding:18px max(2vw,8px) 60px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.cmpcol h3{font-size:17px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.cmpcol .sample{border-radius:12px;border:1px solid var(--c-line);overflow:hidden}
+@media(max-width:900px){.cmpgrid{grid-auto-columns:minmax(340px,88vw);overflow-x:auto;scroll-snap-type:x mandatory}.cmpcol{scroll-snap-align:start}}
+[hidden]{display:none!important}
+
+/* pick dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--c-panel);color:var(--c-ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,20,24,.55)}
+.dl-head{display:flex;gap:12px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--c-line);position:sticky;top:0;background:var(--c-panel);z-index:1}
+.dl-head h2{margin:0;font-size:20px;flex:1;line-height:1.2}
+.dl-body{padding:16px 18px 22px;display:grid;gap:14px}
+.dl-body pre{margin:0;background:#1d1d21;color:#f1f1f1;border-radius:10px;padding:14px 16px;overflow:auto;font:13.5px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:340px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--c-line);border-radius:10px}
+table.ct{border-collapse:collapse;width:100%;font-size:14px}
+table.ct th,table.ct td{padding:8px 12px;border-bottom:1px solid var(--c-line);text-align:left;white-space:nowrap}
+table.ct th{background:var(--c-soft);font-weight:700}
+table.ct tr:last-child td{border-bottom:0}
+table.ct td.r{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.2);vertical-align:-4px;margin-right:8px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-200%);visibility:hidden;background:var(--c-ink);color:#fff;padding:10px 16px;border-radius:9px;font-weight:600;z-index:200;transition:transform .2s;max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+
+/* =====================================================================
+   PART 2: THE SAMPLE APP
+   Everything below reads ONLY the 13 scheme tokens (plus 4 badge tints
+   the script works out from them). Swapping a scheme just swaps values.
+   It uses container queries, so it adapts to the box it sits in
+   (full preview, a compare column, or a phone screen).
+   ===================================================================== */
+.sample{container-type:inline-size;background:var(--background);color:var(--text);font:16px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;--hair:color-mix(in srgb,var(--border) 45%,var(--surface))}
+.sample *:focus-visible,.sample .is-focus{outline:3px solid var(--primary);outline-offset:2px}
+.sample h1,.sample h2,.sample h3{color:var(--text);letter-spacing:-.02em;margin:0;text-wrap:balance}
+.sample p{margin:0}
+.s-sec{padding:40px 28px;border-top:1px solid var(--hair)}
+.s-sec>h2{font-size:28px;line-height:1.15}
+.s-sec>.s-sub{color:var(--text-muted);margin:6px 0 22px;max-width:46em}
+.s-ico{width:18px;height:18px;flex:none}
+/* nav */
+.s-nav{display:flex;align-items:center;gap:20px;padding:14px 28px;background:var(--surface);border-bottom:1px solid var(--hair)}
+.s-logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;color:var(--text);text-decoration:none;white-space:nowrap}
+.s-logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--primary);color:var(--primary-text)}
+.s-links{display:flex;gap:22px;margin-left:auto}
+.s-links a{color:var(--text-muted);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+.s-links a:hover{color:var(--text)}
+.s-links a[aria-current]{color:var(--text);box-shadow:inset 0 -2px 0 var(--primary)}
+.s-nav .s-menu{display:none;margin-left:auto}
+/* buttons */
+.s-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;font-weight:700;font-size:15px;border:1.5px solid transparent;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background-color .18s,border-color .18s,color .18s}
+.s-btn:active{transform:scale(.98)}
+.s-btn-p{background:var(--primary);color:var(--primary-text)}
+.s-btn-p:hover,.s-btn-p.is-hover{background:var(--primary-hover)}
+.s-btn-s{background:var(--surface);color:var(--text);border-color:var(--border)}
+.s-btn-s:hover,.s-btn-s.is-hover{background:var(--surface-alt);border-color:var(--text-muted)}
+.s-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.s-btn-icon{width:44px;padding:0}
+/* hero */
+.s-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center;padding:48px 28px}
+.s-hero h1{font-size:clamp(30px,4.6cqi,46px);line-height:1.08}
+.s-hero p{color:var(--text-muted);font-size:17px;margin-top:14px;max-width:34em}
+.s-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.s-hero .s-row{margin-top:24px}
+.s-trust{display:flex;gap:16px;flex-wrap:wrap;margin-top:22px;color:var(--text-muted);font-size:14px}
+.s-trust span{display:flex;gap:6px;align-items:center}
+.s-trust .s-ico{color:var(--success)}
+.s-card{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:20px}
+.s-hc-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.s-hc-top b{font-size:15px}
+.s-hc-top span{color:var(--text-muted);font-size:13px}
+.s-mini-q{display:grid;gap:10px;margin-top:16px}
+.s-mini-q div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}
+.s-bar{grid-column:1/-1;height:8px;border-radius:99px;background:var(--surface-alt);overflow:hidden}
+.s-bar i{display:block;height:100%;border-radius:99px}
+.s-accent-note{margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--surface-alt);font-size:14px;display:flex;gap:8px;align-items:flex-start}
+.s-accent-note .s-ico{color:var(--accent);margin-top:3px}
+/* forms */
+.s-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px}
+.s-field label,.s-legend{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px;color:var(--text)}
+.s-field .req{color:var(--danger)}
+.s-input{width:100%;min-height:48px;padding:0 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);color:var(--text);font-size:16px}
+.s-input::placeholder{color:var(--text-muted);opacity:1}
+.s-input.is-focus,.s-input:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)}
+.s-input[aria-invalid=true]{border-color:var(--danger)}
+select.s-input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-muted) 50%),linear-gradient(135deg,var(--text-muted) 50%,transparent 50%);background-position:calc(100% - 20px) 21px,calc(100% - 14px) 21px;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+textarea.s-input{min-height:120px;padding:12px 14px;line-height:1.55;resize:vertical}
+.s-help{font-size:13.5px;color:var(--text-muted);margin-top:6px}
+.s-err{font-size:13.5px;color:var(--danger);margin-top:6px;display:flex;gap:6px;align-items:flex-start;font-weight:600}
+.s-err .s-ico{width:16px;height:16px;margin-top:2px}
+.s-full{grid-column:1/-1}
+.s-file{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px dashed var(--border);border-radius:10px;background:var(--surface-alt);font-size:14.5px}
+.s-file .s-ico{color:var(--primary)}
+.s-file span{color:var(--text-muted)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.s-choice{display:flex;flex-wrap:wrap;gap:8px}
+.s-choice label{position:relative;cursor:pointer}
+.s-choice input,.s-len input{position:absolute;opacity:0;width:1px;height:1px}
+.s-choice span{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);font-weight:600;font-size:15px}
+.s-choice input:checked+span{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.s-choice input:focus-visible+span,.s-len input:focus-visible+span{outline:3px solid var(--primary);outline-offset:2px}
+.s-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.s-lens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.s-len label{display:block;cursor:pointer;position:relative}
+.s-len span{display:grid;gap:2px;padding:12px 12px 11px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);min-height:88px}
+.s-len b{font-size:18px;line-height:1.2;white-space:nowrap}
+.s-len small{font-size:13px;color:var(--text-muted);line-height:1.35}
+.s-len input:checked+span{border-color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary);background:color-mix(in srgb,var(--primary) 9%,var(--surface))}
+.s-len input:checked+span b::after{content:" ✓";color:var(--primary)}
+.s-len label:hover span{border-color:var(--text-muted)}
+/* interview */
+.s-live{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.s-qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;color:var(--text-muted);font-size:14px;font-weight:600}
+.s-q{font-size:21px;line-height:1.35;font-weight:700;margin:12px 0 16px}
+.s-prog{height:6px;border-radius:99px;background:var(--surface-alt);margin-top:10px;overflow:hidden}
+.s-prog i{display:block;height:100%;width:50%;background:var(--primary)}
+.s-timers{display:grid;gap:14px}
+.s-timer{display:flex;gap:16px;align-items:center}
+.s-ring{width:96px;height:96px;flex:none;position:relative}
+.s-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.s-ring circle{fill:none;stroke-width:9}
+.s-ring .tr{stroke:var(--surface-alt)}
+.s-ring .fg{stroke:var(--primary);stroke-linecap:round}
+.s-ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:21px;font-variant-numeric:tabular-nums}
+.s-timer.danger .fg{stroke:var(--danger)}
+.s-timer.danger b{color:var(--danger)}
+.s-tlabel b{display:block;font-size:16px}
+.s-tlabel span{font-size:14px;color:var(--text-muted)}
+.s-timer.danger .s-tlabel b{color:var(--danger);display:flex;gap:6px;align-items:center}
+.s-tbar{height:10px;border-radius:99px;background:var(--surface-alt);overflow:hidden;margin-top:8px}
+.s-tbar i{display:block;height:100%;width:9%;background:var(--danger)}
+.s-ans-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--text-muted);font-size:14px}
+/* badges + results */
+.s-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap}
+.s-badge .s-ico{width:16px;height:16px}
+.b-success{background:var(--success-bg);color:var(--success)}
+.b-warning{background:var(--warning-bg);color:var(--warning)}
+.b-danger{background:var(--danger-bg);color:var(--danger)}
+.b-info{background:var(--info-bg);color:var(--info)}
+.s-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px;align-items:start}
+.s-overall{text-align:center;display:grid;gap:12px;justify-items:center}
+.s-big{position:relative;width:180px;height:180px}
+.s-big svg{width:100%;height:100%;transform:rotate(-90deg)}
+.s-big circle{fill:none;stroke-width:14}
+.s-big .tr{stroke:var(--surface-alt)}
+.s-big .fg{stroke:var(--success);stroke-linecap:round}
+.s-big div{position:absolute;inset:0;display:grid;place-content:center;line-height:1}
+.s-big strong{font-size:56px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.s-big span{font-size:15px;color:var(--text-muted);margin-top:6px}
+.s-other{font-size:13.5px;color:var(--text-muted);display:grid;gap:6px;justify-items:center;border-top:1px solid var(--hair);padding-top:12px;width:100%}
+.s-qcards{display:grid;gap:12px}
+.s-qc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:start;border-left:5px solid var(--c)}
+.s-qc h3{font-size:16.5px;line-height:1.35}
+.s-qc p{grid-column:1/-1;color:var(--text-muted);font-size:14.5px}
+.s-qc .sc{font-size:30px;font-weight:800;color:var(--c);line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+.s-qc .sc small{font-size:14px;color:var(--text-muted);font-weight:600}
+.s-qc .s-badge{grid-column:1/-1;justify-self:start}
+/* MCQ */
+.s-mcqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.s-mcq h3{font-size:18px;line-height:1.35;margin:8px 0 14px}
+.s-opts{display:grid;gap:10px}
+.s-opt{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font-weight:600;text-align:left;width:100%;cursor:pointer;color:var(--text)}
+.s-opt:hover{border-color:var(--text-muted)}
+.s-opt .k{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--surface-alt);font-size:14px;flex:none}
+.s-opt .tag{margin-left:auto;font-size:13px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.s-opt.sel{border-color:var(--primary);box-shadow:inset 0 0 0 1.5px var(--primary)}
+.s-opt.sel .k{background:var(--primary);color:var(--primary-text)}
+.s-opt.ok{border-color:var(--success);background:var(--success-bg)}
+.s-opt.ok .k{background:var(--success);color:var(--surface)}
+.s-opt.ok .tag{color:var(--success)}
+.s-opt.bad{border-color:var(--danger);background:var(--danger-bg)}
+.s-opt.bad .k{background:var(--danger);color:var(--surface)}
+.s-opt.bad .tag{color:var(--danger)}
+.s-mcq-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+/* dashboard */
+.s-dash{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.s-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.s-stat{background:var(--surface-alt);border-radius:12px;padding:12px 14px}
+.s-stat span{font-size:13px;color:var(--text-muted);display:block}
+.s-stat b{font-size:24px;font-variant-numeric:tabular-nums}
+.s-stat small{font-size:13px;color:var(--success);font-weight:700;display:flex;gap:4px;align-items:center}
+.s-chartbox{position:relative;height:230px}
+.s-chart{position:absolute;inset:0;width:100%;height:100%}
+.s-chart .grid{stroke:var(--hair);stroke-width:1}
+.s-chart .thr{stroke:var(--success);stroke-width:1.5;stroke-dasharray:5 5}
+.s-chart .area{fill:color-mix(in srgb,var(--primary) 14%,transparent)}
+.s-chart .ln{stroke:var(--primary);stroke-width:3;fill:none;stroke-linejoin:round}
+.s-chart .pt{fill:var(--surface);stroke:var(--primary);stroke-width:2.5}
+.s-chart .ax{fill:var(--text-muted);font-size:12.5px}
+.s-chart .lab{fill:var(--text);font-size:13px;font-weight:700}
+.s-chart .tl{fill:var(--success);font-size:12.5px;font-weight:700}
+.s-tw{overflow-x:auto}
+.s-tbl{border-collapse:collapse;width:100%;font-size:14.5px}
+.s-tbl th{text-align:left;color:var(--text-muted);font-weight:600;font-size:13px;padding:8px 10px;border-bottom:1.5px solid var(--border);white-space:nowrap}
+.s-tbl td{padding:10px;border-bottom:1px solid var(--hair);white-space:nowrap}
+.s-tbl td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.s-tbl th.n{text-align:right}
+.s-tbl .s-badge{padding:3px 9px;font-size:12.5px}
+/* states + alerts */
+.s-states{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:12px 14px;align-items:center}
+.s-states .h{font-size:13px;color:var(--text-muted);font-weight:600}
+.s-alerts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px}
+.s-alert{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:14px 16px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:var(--cbg)}
+.s-alert .s-ico{color:var(--c);width:22px;height:22px;grid-row:span 2}
+.s-alert b{color:var(--c);font-size:15.5px}
+.s-alert p{font-size:14.5px;color:var(--text)}
+.s-alert.success{--c:var(--success);--cbg:var(--success-bg)}
+.s-alert.warning{--c:var(--warning);--cbg:var(--warning-bg)}
+.s-alert.danger{--c:var(--danger);--cbg:var(--danger-bg)}
+.s-alert.info{--c:var(--info);--cbg:var(--info-bg)}
+/* footer */
+.s-foot{padding:28px;background:var(--surface);border-top:1px solid var(--hair);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--text-muted);font-size:14px}
+.s-foot nav{display:flex;gap:18px;flex-wrap:wrap}
+.s-foot a{color:var(--text-muted);text-decoration-color:var(--primary);text-underline-offset:3px}
+.s-foot a:hover{color:var(--text)}
+/* narrow boxes: phones and compare columns */
+@container (max-width:860px){
+  .s-hero,.s-live,.s-results,.s-dash{grid-template-columns:minmax(0,1fr)}
+  .s-lens{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
+  .s-states{grid-template-columns:auto repeat(2,minmax(0,1fr))}
+  .s-states .h:nth-child(n+4):nth-child(-n+5){display:none}
+}
+@container (max-width:620px){
+  .s-sec{padding:30px 16px}
+  .s-hero{padding:30px 16px}
+  .s-nav{padding:12px 16px}
+  .s-links,.s-nav>.s-btn{display:none}
+  .s-nav .s-menu{display:inline-flex}
+  .s-form,.s-mcqs,.s-alerts{grid-template-columns:minmax(0,1fr)}
+  .s-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .s-stat b{font-size:20px}
+  .s-states{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .s-states .h{display:none}
+  .s-states .rl{grid-column:1/-1;font-size:13px;color:var(--text-muted);font-weight:700;margin-top:6px}
+  .s-foot{padding:22px 16px}
+}
+
+/* mini preview inside gallery cards */
+.mini{background:var(--background);color:var(--text);padding:16px;display:grid;gap:12px;border-bottom:1px solid var(--c-line);--hair:color-mix(in srgb,var(--border) 45%,var(--surface))}
+.mini h3{font-size:19px;line-height:1.15;margin:0;letter-spacing:-.02em;color:var(--text)}
+.mini p{margin:4px 0 0;color:var(--text-muted);font-size:13px;line-height:1.4}
+.mini .mb{display:flex;gap:8px;margin-top:10px}
+.mini .mb span{font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:8px}
+.mini .p1{background:var(--primary);color:var(--primary-text)}
+.mini .p2{background:var(--surface);color:var(--text);border:1.5px solid var(--border)}
+.mini .mr{background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.mini .ms{font-size:34px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.mini .ms small{font-size:13px;color:var(--text-muted);font-weight:600}
+.mini .s-badge{font-size:12px;padding:4px 9px;justify-self:start}
+.mini .s-badge .s-ico{width:14px;height:14px}
+.mini .mq{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:12px;margin-top:6px}
+.mini .mq .s-bar{grid-column:auto;height:6px}
+.mini .mq b{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- Icon library: defined once, reused with <use href="#i-..."> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="m8 12.5 2.8 2.8L16.5 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="m9 9 6 6M15 9l-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.3v.3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7l-4-4z M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8L12 3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ============ GALLERY VIEW ============ -->
+<div id="v-gallery">
+  <header class="c-head pad">
+    <div class="wrap">
+      <h1>AI Interview Coach: 25 popular dark themes</h1>
+      <p>25 dark schemes based on editor and terminal themes developers already use every day (Dracula, Nord, Tokyo Night, Catppuccin and more), none repeated from the first 30. Each is mapped onto the same 13 tokens and shown on the same sample app. Where an original colour failed WCAG AA, it was nudged just enough to pass; the card says how many colours changed. Click a card to preview, star favourites, tick up to three to compare, and use “Pick this scheme” to copy the tokens.</p>
+    </div>
+  </header>
+  <div class="c-tools pad">
+    <div class="wrap">
+      <div class="seg" role="tablist" aria-label="Which schemes to show">
+        <button type="button" role="tab" id="tab-all" aria-selected="true">All schemes</button>
+        <button type="button" role="tab" id="tab-short" aria-selected="false">Shortlist (<span id="short-n">0</span>)</button>
+      </div>
+      <div class="seg" role="group" aria-label="Main colour family" id="fam"></div>
+      <span class="c-count" id="count" aria-live="polite"></span>
+    </div>
+  </div>
+  <main id="main" class="pad"><div class="wrap grid" id="grid"></div></main>
+</div>
+
+<!-- ============ FULL PREVIEW VIEW ============ -->
+<div id="v-preview" hidden>
+  <div class="vbar pad">
+    <div class="wrap">
+      <button type="button" class="cbtn" data-back><svg aria-hidden="true"><use href="#i-left"/></svg>Back to gallery</button>
+      <h2 id="pv-title" tabindex="-1"></h2>
+      <button type="button" class="cbtn ico-btn" id="pv-prev" aria-label="Previous scheme"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+      <button type="button" class="cbtn ico-btn" id="pv-next" aria-label="Next scheme"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      <button type="button" class="cbtn ico-btn star" id="pv-star" aria-pressed="false" aria-label="Add to shortlist"><svg aria-hidden="true"><use href="#i-star"/></svg></button>
+      <button type="button" class="cbtn dark" id="pv-pick">Pick this scheme</button>
+    </div>
+  </div>
+  <div class="pv" id="pv-box"></div>
+</div>
+
+<!-- ============ COMPARE VIEW ============ -->
+<div id="v-compare" hidden>
+  <div class="vbar pad">
+    <div class="wrap">
+      <button type="button" class="cbtn" data-back><svg aria-hidden="true"><use href="#i-left"/></svg>Back to gallery</button>
+      <h2 id="cmp-title" tabindex="-1">Compare side by side</h2>
+    </div>
+  </div>
+  <div class="cmpgrid" id="cmp-box"></div>
+</div>
+
+<!-- bottom bar that appears when schemes are ticked for comparison -->
+<div class="cbar" id="cbar" aria-live="polite">
+  <p id="cbar-txt"></p>
+  <button type="button" class="cbtn ghost" id="cbar-clear">Clear</button>
+  <button type="button" class="cbtn" id="cbar-go">Compare side by side</button>
+</div>
+
+<!-- ============ PICK DIALOG ============ -->
+<dialog id="pick" aria-labelledby="pick-title">
+  <div class="dl-head">
+    <h2 id="pick-title"></h2>
+    <button type="button" class="cbtn ico-btn" id="pick-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dl-body">
+    <div class="seg" role="tablist" aria-label="Export format" id="pick-tabs">
+      <button type="button" role="tab" data-t="css" aria-selected="true">CSS variables</button>
+      <button type="button" role="tab" data-t="tw" aria-selected="false">Tailwind config</button>
+      <button type="button" role="tab" data-t="table" aria-selected="false">Token table</button>
+      <button type="button" role="tab" data-t="contrast" aria-selected="false">Contrast report</button>
+    </div>
+    <div id="pick-panel"></div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* =====================================================================
+   PART 3: THE SCHEMES
+   Every scheme lists the same 13 tokens in this order:
+   background, surface, surfaceAlt, border, text, textMuted,
+   primary, primaryText, accent, success, warning, danger, info
+   "src" says which ui-ux-pro-max palette or style it started from.
+   ===================================================================== */
+const TOKENS=['background','surface','surfaceAlt','border','text','textMuted','primary','primaryText','accent','success','warning','danger','info'];
+
+/*SCHEMES-START*/
+const RAW=[
+  // Each entry is based on a popular open-source editor/terminal theme. "based" names the original and its licence.
+  {name:'Dracula',based:'Dracula Theme (MIT)',adj:'danger',mode:'dark',family:'purple',mood:'The famous purple-and-pink vampire theme: playful, vivid and loved by developers everywhere.',src:'Style: Dark Mode (OLED) + Retro-Futurism accents',
+   t:['#21222C','#282A36','#343746','#6272A4','#F8F8F2','#BFC3D9','#BD93F9','#21222C','#FF79C6','#50FA7B','#FFB86C','#FF8C8C','#8BE9FD']},
+  {name:'Nord',based:'Nord by Arctic Ice Studio (MIT)',adj:'background,surface,surfaceAlt,border,success,danger,info',mode:'dark',family:'blue',mood:'Arctic blue-greys and frost: calm, clean and easy on the eyes for long sessions.',src:'Style: Dark Mode (OLED) + Minimalism & Swiss',
+   t:['#242933','#2E3440','#3B4252','#717E98','#ECEFF4','#D8DEE9','#88C0D0','#2E3440','#B48EAD','#ACC495','#EBCB8B','#E7ADB6','#AAC2D9']},
+  {name:'One Dark',based:'Atom One Dark (MIT)',adj:'border,danger,info',mode:'dark',family:'blue',mood:'The classic Atom editor look: balanced, familiar and professional.',src:'Style: Dark Mode (OLED); Colors: Developer Tool / IDE',
+   t:['#21252B','#282C34','#2C313A','#6E758B','#DCDFE4','#ABB2BF','#61AFEF','#21252B','#C678DD','#98C379','#E5C07B','#EB98A1','#66BEC6']},
+  {name:'Tokyo Night',based:'Tokyo Night (MIT)',adj:'border',mode:'dark',family:'blue',mood:'Neon city lights on a deep navy night: modern, moody and very popular.',src:'Style: Dark Mode (OLED) + Cyberpunk UI (softened)',
+   t:['#16161E','#1A1B26','#292E42','#5C6592','#C0CAF5','#A9B1D6','#7AA2F7','#16161E','#BB9AF7','#9ECE6A','#E0AF68','#F7768E','#7DCFFF']},
+  {name:'Catppuccin Mocha',based:'Catppuccin Mocha (MIT)',mode:'dark',family:'purple',mood:'Soft pastel mauve on warm dark: cosy, gentle and hugely popular right now.',src:'Style: Dark Mode (OLED); Colors: Meditation & Mindfulness (calm lavender)',
+   t:['#181825','#1E1E2E','#313244','#6C7086','#CDD6F4','#A6ADC8','#CBA6F7','#11111B','#F5C2E7','#A6E3A1','#F9E2AF','#F38BA8','#89B4FA']},
+  {name:'Gruvbox Dark',based:'Gruvbox by morhetz (MIT)',adj:'danger,info',mode:'dark',family:'warm',mood:'Retro warm browns with orange and mustard: earthy, cosy and full of character.',src:'Style: Dark Mode (OLED) + Retro-Futurism (warm retro palette)',
+   t:['#1D2021','#282828','#3C3836','#7C6F64','#EBDBB2','#BDAE93','#FE8019','#1D2021','#8EC07C','#B8BB26','#FABD2F','#FB8B7F','#95B1A5']},
+  {name:'Solarized Dark',based:'Solarized by Ethan Schoonover (MIT)',adj:'border,primary,accent,success,warning,danger,info',mode:'dark',family:'blue',mood:'The scientifically tuned deep teal-blue classic: precise and calm.',src:'Style: Dark Mode (OLED) + Minimalism & Swiss',
+   t:['#002B36','#073642','#0A3F4C','#648087','#EEE8D5','#93A1A1','#3294DA','#002B36','#D53E88','#A5C100','#E2AD00','#F49797','#3BCCC3']},
+  {name:'Rosé Pine',based:'Rosé Pine (MIT)',adj:'danger,info',mode:'dark',family:'purple',mood:'Muted rose, iris and pine on soft dark: elegant, calm and a little romantic.',src:'Style: Dark Mode (OLED); Colors: Mental Health App (calm lavender)',
+   t:['#191724','#1F1D2E','#26233A','#6E6A86','#E0DEF4','#908CAA','#EBBCBA','#191724','#C4A7E7','#9CCFD8','#F6C177','#ED7798','#57A7C8']},
+  {name:'Everforest',based:'Everforest by sainnhe (MIT)',adj:'success,danger,info',mode:'dark',family:'green',mood:'Forest greens and warm sand: natural, restful and very readable.',src:'Style: Dark Mode (OLED); Colors: Plant Care Tracker (nature green)',
+   t:['#232A2E','#2D353B','#3D484D','#7A8478','#D3C6AA','#9DA9A0','#A7C080','#232A2E','#D699B6','#92CAA1','#DBBC7F','#F1AAAC','#91C7BF']},
+  {name:'Kanagawa',based:'Kanagawa.nvim (MIT)',adj:'border,danger',mode:'dark',family:'blue',mood:'Inspired by the Great Wave print: ink blues, old paper and carp yellow.',src:'Style: Dark Mode (OLED) + Minimalism (ink and paper)',
+   t:['#16161D','#1F1F28','#2A2A37','#68688B','#DCD7BA','#C8C093','#7E9CD8','#16161D','#FFA066','#98BB6C','#E6C384','#FF6C71','#7FB4CA']},
+  {name:'Night Owl',based:'Night Owl by Sarah Drasner (MIT)',adj:'danger',mode:'dark',family:'blue',mood:'Built for night coders: deep ocean navy with crisp, friendly accents.',src:'Style: Dark Mode (OLED); Colors: Developer Tool / IDE',
+   t:['#011627','#0B253A','#112D44','#5F7E97','#D6DEEB','#A7B4C6','#82AAFF','#011627','#C792EA','#ADDB67','#FFCB8B','#F07A78','#7FDBCA']},
+  {name:'Ayu Mirage',based:'Ayu by dempfi (MIT)',mode:'dark',family:'warm',mood:'Soft slate with a sunny yellow button: bright, optimistic and modern.',src:'Style: Dark Mode (OLED); Colors: SaaS (General) (orange CTA)',
+   t:['#1A1F29','#1F2430','#242936','#6C7A8B','#CCCAC2','#A0A7B0','#FFCC66','#1A1F29','#5CCFE6','#87D96C','#FFAD66','#F28779','#73D0FF']},
+  {name:'Palenight',based:'Material Palenight (Apache 2.0)',adj:'border,danger,info',mode:'dark',family:'purple',mood:'Pale purple night from the Material Theme: soft, dreamy and polished.',src:'Style: Dark Mode (OLED); Colors: AI/Chatbot Platform (purple + cyan)',
+   t:['#202331','#292D3E','#32374D','#6F769C','#D6DCF5','#A6ACCD','#C792EA','#202331','#89DDFF','#C3E88D','#FFCB6B','#FF94A4','#91B4FF']},
+  {name:'Material Ocean',based:'Material Theme Ocean (Apache 2.0)',adj:'border',mode:'dark',family:'teal',mood:'Deepest ocean blue with an electric aqua: sleek and high-tech.',src:'Style: Dark Mode (OLED) + Cyberpunk UI accent',
+   t:['#090B10','#0F111A','#1A1C25','#596082','#EEFFFF','#A6ACCD','#84FFFF','#090B10','#C792EA','#C3E88D','#FFCB6B','#F07178','#82AAFF']},
+  {name:'Monokai',based:'Monokai by Wimer Hazenberg (free)',adj:'danger',mode:'dark',family:'neutral',mood:'The legendary olive-charcoal editor theme with candy-bright accents.',src:'Style: Dark Mode (OLED); Colors: Developer Tool / IDE',
+   t:['#1E1F1C','#272822','#3E3D32','#75715E','#F8F8F2','#CFCFC2','#66D9EF','#1E1F1C','#AE81FF','#A6E22E','#E6DB74','#F985AB','#66D9EF']},
+  {name:'Cobalt2',based:'Cobalt2 by Wes Bos (MIT)',adj:'border,danger,info',mode:'dark',family:'blue',mood:'Rich cobalt blue with a punchy yellow: energetic and confident.',src:'Style: Dark Mode (OLED); Colors: SaaS (General) (trust blue)',
+   t:['#122738','#193549','#1F4662','#5283A3','#FFFFFF','#AFC6D9','#FFC600','#122738','#9EFFFF','#3AD900','#FF9D00','#FF99B8','#82C2FF']},
+  {name:'Horizon',based:'Horizon Theme (MIT)',adj:'danger',mode:'dark',family:'warm',mood:'Sunset rose and apricot on dusk grey: warm, welcoming and stylish.',src:'Style: Dark Mode (OLED) + Retro-Futurism (sunset palette)',
+   t:['#16161C','#1C1E26','#232530','#6C6F93','#D5D8DA','#A4A7B5','#E95678','#16161C','#B877DB','#29D398','#FAB795','#F47588','#59E1E3']},
+  {name:'Oceanic Next',based:'Oceanic Next (MIT)',adj:'border,danger,info',mode:'dark',family:'blue',mood:'Blue-grey sea with gentle pastel accents: relaxed and balanced.',src:'Style: Dark Mode (OLED) + Minimalism & Swiss',
+   t:['#1B2B34','#22343F','#343D46','#6D7F8A','#D8DEE9','#A7ADBA','#6699CC','#1B2B34','#C594C5','#99C794','#FAC863','#F5A0A2','#7EC5C5']},
+  {name:'Tomorrow Night',based:'Tomorrow Night by Chris Kempson (MIT)',adj:'danger',mode:'dark',family:'neutral',mood:'Neutral charcoal with muted pastels: understated, no-nonsense and timeless.',src:'Style: Dark Mode (OLED) + Minimalism & Swiss',
+   t:['#1D1F21','#282A2E','#373B41','#707880','#E0E0E0','#C5C8C6','#81A2BE','#1D1F21','#B294BB','#B5BD68','#F0C674','#DA9E9E','#8ABEB7']},
+  {name:"Synthwave '84",based:"Synthwave '84 by Robb Owen (MIT)",adj:'danger',mode:'dark',family:'purple',mood:'80s neon pink and cyan on purple dusk: bold, fun and attention-grabbing.',src:'Style: Retro-Futurism + Cyberpunk UI',
+   t:['#241B2F','#262335','#34294F','#848BBD','#FFFFFF','#C5C0D9','#FF7EDB','#241B2F','#36F9F6','#72F1B8','#FEDE5D','#FE808C','#36F9F6']},
+  {name:'Nightfox',based:'Nightfox.nvim (MIT)',adj:'danger',mode:'dark',family:'blue',mood:'Calm slate-blue with soft orange: tidy, modern and comfortable.',src:'Style: Dark Mode (OLED) + Minimalism & Swiss',
+   t:['#131A24','#192330','#212E3F','#71839B','#CDCECF','#AEAFB0','#719CD6','#131A24','#F4A261','#81B29A','#DBC074','#D88B9A','#63CDCF']},
+  {name:'GitHub Dark',based:'GitHub Primer dark palette (MIT)',adj:'border,danger',mode:'dark',family:'green',mood:'The dark mode millions of developers see daily: neutral, trusted, green call to action.',src:'Style: Dark Mode (OLED); Colors: API Developer Portal',
+   t:['#0D1117','#161B22','#21262D','#656D76','#E6EDF3','#8B949E','#238636','#FFFFFF','#58A6FF','#3FB950','#D29922','#F8655D','#58A6FF']},
+  {name:'VS Code Dark Modern',based:'Visual Studio Code Dark Modern (MIT)',adj:'border,danger,info',mode:'dark',family:'blue',mood:'The default VS Code look: neutral greys and a clear blue button. Instantly familiar.',src:'Style: Dark Mode (OLED); Colors: Developer Tool / IDE',
+   t:['#181818','#1F1F1F','#2B2B2B','#6A6A6A','#CCCCCC','#9D9D9D','#0078D4','#FFFFFF','#4EC9B0','#89D185','#CCA700','#F17979','#4BA0FF']},
+  {name:'Poimandres',based:'Poimandres (MIT)',adj:'danger',mode:'dark',family:'teal',mood:'Indigo-grey with mint and blush: minimal, fresh and quietly stylish.',src:'Style: Dark Mode (OLED) + Minimalism & Swiss',
+   t:['#171922','#1B1E28','#252B37','#767C9D','#E4F0FB','#A6ACCD','#5DE4C7','#171922','#FCC5E9','#5DE4C7','#FFFAC2','#D783AF','#ADD7FF']},
+  {name:'Vesper',based:'Vesper by Rauno Freiberg (MIT)',adj:'border',mode:'dark',family:'neutral',mood:'Near-black with peach and mint: very minimal, premium and calm.',src:'Style: Minimalism & Swiss + Dark Mode (OLED)',
+   t:['#101010','#161616','#1C1C1C','#656565','#FFFFFF','#A0A0A0','#FFC799','#101010','#99FFE4','#99FFE4','#FFD580','#FF8080','#8CB4FF']}
+];
+/*SCHEMES-END*/
+
+/* =====================================================================
+   PART 4: CONTRAST CHECKER (WCAG 2.x formula)
+   ===================================================================== */
+const hexToRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const rgbToHex=c=>'#'+c.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+// relative luminance of a colour
+const lum=h=>{const c=hexToRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+// contrast ratio between two colours, from 1 to 21
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+// mix colour a into colour b by amount p (0..1): used for the status badge tints
+const mix=(a,b,p)=>{const A=hexToRgb(a),B=hexToRgb(b);return rgbToHex(A.map((v,i)=>v*p+B[i]*(1-p)))};
+
+// The pairs that matter, with the AA level each must reach
+const CHECKS=[
+  ['Text on background','text','background',4.5],
+  ['Text on surface','text','surface',4.5],
+  ['Text on surface alt','text','surfaceAlt',4.5],
+  ['Muted text on surface','textMuted','surface',4.5],
+  ['Muted text on background','textMuted','background',4.5],
+  ['Button text on primary','primaryText','primary',4.5],
+  ['Primary on surface (focus ring, icons)','primary','surface',3],
+  ['Primary on background (focus ring)','primary','background',3],
+  ['Input border on surface','border','surface',3],
+  ['Accent on surface (icons)','accent','surface',3],
+  ['Success text on its badge','success','successBg',4.5],
+  ['Warning text on its badge','warning','warningBg',4.5],
+  ['Danger text on its badge','danger','dangerBg',4.5],
+  ['Info text on its badge','info','infoBg',4.5]
+];
+
+// Build a full scheme object: tokens by name, plus derived tints and contrast results
+function build(r,i){
+  const c={};TOKENS.forEach((k,j)=>c[k]=r.t[j]);
+  const p=r.mode==='dark'?.18:.13;           // badge tint strength
+  ['success','warning','danger','info'].forEach(s=>c[s+'Bg']=mix(c[s],c.surface,p));
+  // hover: push primary further from its text colour, so contrast only improves
+  c.primaryHover=mix(lum(c.primaryText)>.5?'#000000':'#FFFFFF',c.primary,.14);
+  const res=CHECKS.map(([label,fg,bg,min])=>({label,fg,bg,min,r:ratio(c[fg],c[bg])}));
+  const worst=res.reduce((a,b)=>(b.r/b.min<a.r/a.min?b:a));
+  return {...r,i,c,res,pass:res.every(x=>x.r>=x.min),lowest:Math.min(...res.map(x=>x.r)),worst};
+}
+const SCHEMES=RAW.map(build);
+
+/* =====================================================================
+   PART 5: SAMPLE PAGE MARKUP
+   pre = a unique prefix so ids stay unique when several samples show at once
+   ===================================================================== */
+const ic=(id,cls='s-ico')=>`<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const LENGTHS=[[0.5,'30 sec'],[1,'1 min'],[1.5,'1.5 min'],[2,'2 min'],[2.5,'2.5 min'],[3,'3 min'],[3.5,'3.5 min'],[4,'4 min'],[4.5,'4.5 min'],[5,'5 min']];
+const HISTORY=[['14 Oct','Technical',48],['21 Oct','MCQ · Easy',55],['28 Oct','Behavioural',52],['4 Nov','Technical',61],['11 Nov','MCQ · Medium',58],['18 Nov','Mixed',66],['25 Nov','Technical',70],['2 Dec','Mixed',72]];
+
+function sampleHTML(pre){
+  const lens=LENGTHS.map(([m,l],k)=>{const q=Math.round(m*2);return `<label class="s-len"><input type="radio" name="${pre}-len" ${k===3?'checked':''}><span><b>${l}</b><small>${q} question${q>1?'s':''}</small><small>about 30 sec each</small></span></label>`}).join('');
+  const rows=HISTORY.slice(-5).reverse().map(([d,m,s])=>{const ok=s>=70;return `<tr><td>${d}</td><td>${m}</td><td class="n">${s}</td><td><span class="s-badge ${ok?'b-success':'b-warning'}">${ic(ok?'checkc':'warn')}${ok?'Meets':'Not yet'}</span></td></tr>`}).join('');
+  return `
+  <header class="s-nav">
+    <a class="s-logo" href="#" onclick="return false"><i>${ic('mic')}</i>Interview Coach</a>
+    <nav class="s-links" aria-label="Sample app"><a href="#" onclick="return false" aria-current="page">Practice</a><a href="#" onclick="return false">MCQ tests</a><a href="#" onclick="return false">Dashboard</a><a href="#" onclick="return false">Profile</a></nav>
+    <button class="s-btn s-btn-p" type="button">Start mock interview</button>
+    <button class="s-btn s-btn-s s-btn-icon s-menu" type="button" aria-label="Open menu">${ic('menu')}</button>
+  </header>
+
+  <section class="s-hero">
+    <div>
+      <h1>Walk into your next interview already warmed up</h1>
+      <p>Upload your resume, choose the role you are applying for, and practise against the clock. Every answer gets a score out of 100 and clear feedback on what to improve.</p>
+      <div class="s-row"><button class="s-btn s-btn-p" type="button">Start free practice</button><button class="s-btn s-btn-s" type="button">Try an MCQ test</button></div>
+      <div class="s-trust"><span>${ic('checkc')}No card needed</span><span>${ic('checkc')}Works on your phone</span><span>${ic('checkc')}Results in seconds</span></div>
+    </div>
+    <div class="s-card">
+      <div class="s-hc-top"><b>Last session: Frontend, Northwind Labs</b><span>2 Dec</span></div>
+      <div class="s-mini-q">
+        <div><span>Explaining the box model</span><b>86</b><span class="s-bar"><i style="width:86%;background:var(--success)"></i></span></div>
+        <div><span>Handling a slow API call</span><b>64</b><span class="s-bar"><i style="width:64%;background:var(--warning)"></i></span></div>
+        <div><span>Conflict with a teammate</span><b>38</b><span class="s-bar"><i style="width:38%;background:var(--danger)"></i></span></div>
+      </div>
+      <p class="s-accent-note">${ic('spark')}<span>Tip: answer with a short example from your own projects.</span></p>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <h2>Set up your mock interview</h2>
+    <p class="s-sub">We use your resume and the job details to write questions that fit the role.</p>
+    <form class="s-form" onsubmit="return false">
+      <div class="s-field"><label for="${pre}-nm">Full name <span class="req" aria-hidden="true">*</span></label><input class="s-input" id="${pre}-nm" value="Sana Malik" autocomplete="off"></div>
+      <div class="s-field"><label for="${pre}-job">Job title <span class="req" aria-hidden="true">*</span></label><input class="s-input is-focus" id="${pre}-job" value="Junior Frontend Developer" autocomplete="off"><p class="s-help">Shown here in its focused state.</p></div>
+      <div class="s-field"><label for="${pre}-co">Company</label><input class="s-input" id="${pre}-co" value="Northwind Labs" autocomplete="off"></div>
+      <div class="s-field"><label for="${pre}-em">Email for your report <span class="req" aria-hidden="true">*</span></label><input class="s-input" id="${pre}-em" value="sana.malik@" aria-invalid="true" aria-describedby="${pre}-em-e" autocomplete="off"><p class="s-err" id="${pre}-em-e">${ic('x')}Enter a full email address, like name@example.com.</p></div>
+      <div class="s-field"><label for="${pre}-type">Interview type</label><select class="s-input" id="${pre}-type"><option>Technical</option><option>Behavioural</option><option selected>Mixed</option></select></div>
+      <div class="s-field"><span class="s-legend">Resume</span><div class="s-file">${ic('file')}<div><b>sana-malik-resume.pdf</b><br><span>182 KB · uploaded</span></div></div></div>
+      <fieldset class="s-field"><legend class="s-legend">Difficulty</legend><div class="s-choice">
+        <label><input type="radio" name="${pre}-d"><span><i class="s-dot" style="background:var(--success)"></i>Easy</span></label>
+        <label><input type="radio" name="${pre}-d" checked><span><i class="s-dot" style="background:var(--warning)"></i>Medium</span></label>
+        <label><input type="radio" name="${pre}-d"><span><i class="s-dot" style="background:var(--danger)"></i>Hard</span></label></div></fieldset>
+      <fieldset class="s-field"><legend class="s-legend">Seniority</legend><div class="s-choice">
+        <label><input type="radio" name="${pre}-s" checked><span>Junior</span></label>
+        <label><input type="radio" name="${pre}-s"><span>Mid</span></label>
+        <label><input type="radio" name="${pre}-s"><span>Senior</span></label></div></fieldset>
+      <fieldset class="s-full"><legend class="s-legend">Interview length</legend><div class="s-lens">${lens}</div></fieldset>
+      <div class="s-full s-row"><button class="s-btn s-btn-p" type="button">Schedule interview</button><button class="s-btn s-btn-s" type="button">Save as draft</button></div>
+    </form>
+  </section>
+
+  <section class="s-sec">
+    <h2>Live interview</h2>
+    <p class="s-sub">One question at a time, with a visible countdown.</p>
+    <div class="s-live">
+      <div class="s-card">
+        <div class="s-qhead"><span>Question 2 of 4 · Technical</span><span class="s-badge b-info">${ic('info')}Medium</span></div>
+        <div class="s-prog" role="progressbar" aria-label="Interview progress" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p class="s-q">How would you keep a page responsive while a slow API call is loading?</p>
+        <label class="s-legend" for="${pre}-ans">Your answer</label>
+        <textarea class="s-input" id="${pre}-ans">I would show a skeleton for the list straight away, fetch the data asynchronously and keep the rest of the page usable. If the request takes longer than a few seconds…</textarea>
+        <div class="s-ans-foot"><span>186 characters</span><button class="s-btn s-btn-p" type="button">Submit answer</button></div>
+      </div>
+      <div class="s-timers">
+        <div class="s-card s-timer"><div class="s-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="73.9"/></svg><b>0:43</b></div><div class="s-tlabel"><b>Time left</b><span>Normal state: plenty of time to finish.</span></div></div>
+        <div class="s-card s-timer danger"><div class="s-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="228.7"/></svg><b>0:08</b></div><div class="s-tlabel"><b>${ic('warn')}Almost out of time</b><span>Danger state: wrap up your answer.</span><div class="s-tbar"><i></i></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <h2>Your results</h2>
+    <p class="s-sub">Junior Frontend Developer at Northwind Labs · 2 min interview · 4 questions.</p>
+    <div class="s-results">
+      <div class="s-card s-overall">
+        <div class="s-big"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="tr" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="73.9"/></svg><div><strong>72</strong><span>out of 100</span></div></div>
+        <span class="s-badge b-success">${ic('checkc')}Meets expectation</span>
+        <div class="s-other"><span>The other verdict looks like this:</span><span class="s-badge b-danger">${ic('x')}Does not meet expectation yet</span></div>
+      </div>
+      <div class="s-qcards">
+        <div class="s-card s-qc" style="--c:var(--success)"><h3>Q1. Explain the CSS box model.</h3><div class="sc">86<small>/100</small></div><span class="s-badge b-success">${ic('checkc')}Strong answer</span><p>Clear definition with a good real example from your portfolio site.</p></div>
+        <div class="s-card s-qc" style="--c:var(--warning)"><h3>Q2. Keeping a page responsive during a slow API call.</h3><div class="sc">64<small>/100</small></div><span class="s-badge b-warning">${ic('warn')}Needs work</span><p>Good start. Mention loading states and a timeout with a retry button.</p></div>
+        <div class="s-card s-qc" style="--c:var(--danger)"><h3>Q3. Tell us about a conflict with a teammate.</h3><div class="sc">38<small>/100</small></div><span class="s-badge b-danger">${ic('x')}Below the bar</span><p>Too general. Use the situation, action, result structure with one real story.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <h2>MCQ test</h2>
+    <p class="s-sub">Easy, Medium and Hard levels. Feedback appears after you submit.</p>
+    <div class="s-mcqs">
+      <div class="s-card s-mcq">
+        <div class="s-qhead"><span>Question 4 of 10 · answering</span><span class="s-badge b-warning">${ic('warn')}Medium</span></div>
+        <h3>Which HTTP status code means a new resource was created?</h3>
+        <div class="s-opts">
+          <button type="button" class="s-opt"><span class="k">A</span>200 OK</button>
+          <button type="button" class="s-opt sel" aria-pressed="true"><span class="k">B</span>201 Created<span class="tag">Selected</span></button>
+          <button type="button" class="s-opt"><span class="k">C</span>204 No Content</button>
+          <button type="button" class="s-opt"><span class="k">D</span>302 Found</button>
+        </div>
+        <div class="s-mcq-foot"><span class="s-help">You can change your answer until you submit.</span><button class="s-btn s-btn-p" type="button">Submit</button></div>
+      </div>
+      <div class="s-card s-mcq">
+        <div class="s-qhead"><span>Question 3 of 10 · submitted</span><span class="s-badge b-success">${ic('checkc')}Easy</span></div>
+        <h3>Which array method returns a new array without changing the original?</h3>
+        <div class="s-opts">
+          <div class="s-opt"><span class="k">A</span>push()</div>
+          <div class="s-opt bad"><span class="k">B</span>splice()<span class="tag">${ic('x')}Your answer</span></div>
+          <div class="s-opt ok"><span class="k">C</span>map()<span class="tag">${ic('checkc')}Correct</span></div>
+          <div class="s-opt"><span class="k">D</span>sort()</div>
+        </div>
+        <div class="s-mcq-foot"><span class="s-help">splice() changes the original array; map() returns a new one.</span><button class="s-btn s-btn-s" type="button">Next question</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <h2>Dashboard</h2>
+    <p class="s-sub">Your score history over the last 8 sessions.</p>
+    <div class="s-dash">
+      <div class="s-card">
+        <div class="s-stats"><div class="s-stat"><span>Latest</span><b>72</b><small>${ic('up')}+2</small></div><div class="s-stat"><span>Average</span><b>60</b></div><div class="s-stat"><span>Sessions</span><b>8</b></div></div>
+        <div class="s-chartbox"><svg class="s-chart" role="img" aria-label="Score rose from 48 on 14 October to 72 on 2 December, crossing the 70 point bar on 25 November."></svg></div>
+      </div>
+      <div class="s-card s-tw"><table class="s-tbl"><thead><tr><th>Date</th><th>Mode</th><th class="n">Score</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div>
+    </div>
+  </section>
+
+  <section class="s-sec">
+    <h2>Buttons and messages</h2>
+    <p class="s-sub">Every button state and the four alert types.</p>
+    <div class="s-states">
+      <span class="h"></span><span class="h">Default</span><span class="h">Hover</span><span class="h">Focus</span><span class="h">Disabled</span>
+      <span class="rl">Primary</span>
+      <button class="s-btn s-btn-p" type="button">Continue</button><button class="s-btn s-btn-p is-hover" type="button">Continue</button><button class="s-btn s-btn-p is-focus" type="button">Continue</button><button class="s-btn s-btn-p" type="button" disabled>Continue</button>
+      <span class="rl">Secondary</span>
+      <button class="s-btn s-btn-s" type="button">Cancel</button><button class="s-btn s-btn-s is-hover" type="button">Cancel</button><button class="s-btn s-btn-s is-focus" type="button">Cancel</button><button class="s-btn s-btn-s" type="button" disabled>Cancel</button>
+    </div>
+    <div class="s-alerts">
+      <div class="s-alert success" role="status">${ic('checkc')}<b>Interview scheduled</b><p>Your 2 minute interview starts on Friday at 7:00 pm.</p></div>
+      <div class="s-alert warning" role="status">${ic('warn')}<b>Resume is a bit long</b><p>We read the first 3 pages. Shorter resumes give sharper questions.</p></div>
+      <div class="s-alert danger" role="alert">${ic('x')}<b>Upload failed</b><p>That file is over 5 MB. Try a PDF under 5 MB, or paste the text instead.</p></div>
+      <div class="s-alert info" role="status">${ic('info')}<b>New: Hard MCQ level</b><p>Senior-level questions on system design are now available.</p></div>
+    </div>
+  </section>
+
+  <footer class="s-foot"><span>© 2026 Interview Coach · sample data only</span><nav aria-label="Footer"><a href="#" onclick="return false">Privacy</a><a href="#" onclick="return false">Help centre</a><a href="#" onclick="return false">Contact</a></nav></footer>`;
+}
+
+/* Mini preview used inside each gallery card */
+function miniHTML(){
+  return `<div><h3>Walk into your next interview already warmed up</h3><p>Timed mock interviews with a score out of 100.</p><div class="mb"><span class="p1">Start practice</span><span class="p2">MCQ test</span></div></div>
+  <div class="mr"><div class="ms">72<small>/100</small></div><span class="s-badge b-success">${ic('checkc')}Meets expectation</span>
+    <div class="mq"><span>Q1</span><span class="s-bar"><i style="width:86%;background:var(--success)"></i></span><b>86</b><span>Q2</span><span class="s-bar"><i style="width:64%;background:var(--warning)"></i></span><b>64</b><span>Q3</span><span class="s-bar"><i style="width:38%;background:var(--danger)"></i></span><b>38</b></div></div>`;
+}
+
+/* Put a scheme's tokens onto an element as CSS variables */
+const cssName=k=>'--'+k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
+function applyVars(el,s){
+  Object.entries(s.c).forEach(([k,v])=>el.style.setProperty(cssName(k),v));
+  el.style.colorScheme=s.mode;
+}
+
+/* Draw the score chart at its real pixel size (redrawn when its box resizes) */
+function drawChart(svg){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const L=34,R=W<420?16:44,T=16,B=28,xs=(W-L-R)/(HISTORY.length-1),y=v=>T+(H-T-B)*(1-v/100);
+  const pts=HISTORY.map(([,,s],k)=>[L+k*xs,y(s)]);
+  let g='';
+  [0,25,50,75,100].forEach(v=>{g+=`<line class="grid" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`});
+  g+=`<line class="thr" x1="${L}" x2="${W-R}" y1="${y(70)}" y2="${y(70)}"/><text class="tl" x="${L+6}" y="${y(70)-7}">Meets expectation: 70</text>`;
+  g+=`<path class="area" d="M${pts.map(p=>p.join(',')).join('L')}L${pts.at(-1)[0]},${y(0)}L${L},${y(0)}Z"/>`;
+  g+=`<path class="ln" d="M${pts.map(p=>p.join(',')).join('L')}"/>`;
+  pts.forEach((p,k)=>{g+=`<circle class="pt" cx="${p[0]}" cy="${p[1]}" r="4.5"/>`;if(W>=420||k%2===1||k===pts.length-1)g+=`<text class="ax" x="${p[0]}" y="${H-8}" text-anchor="middle">${HISTORY[k][0]}</text>`});
+  const last=pts.at(-1);g+=`<text class="lab" x="${last[0]-(W<420?4:-8)}" y="${last[1]-12}" text-anchor="${W<420?'end':'start'}">72</text>`;
+  svg.innerHTML=g;
+}
+const chartRO=new ResizeObserver(entries=>entries.forEach(e=>drawChart(e.target)));
+function mountSample(box,s,pre){
+  const el=document.createElement('div');el.className='sample';applyVars(el,s);el.innerHTML=sampleHTML(pre);
+  box.appendChild(el);el.querySelectorAll('.s-chart').forEach(c=>chartRO.observe(c));
+  return el;
+}
+
+/* =====================================================================
+   PART 6: PICKER STATE (filters, shortlist, compare)
+   ===================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(){try{return JSON.parse(localStorage.getItem('aic-shortlist-dark')||'[]')}catch(e){return []}},set(v){try{localStorage.setItem('aic-shortlist-dark',JSON.stringify(v))}catch(e){}}};
+let starred=new Set(store.get());
+let mode='all',family='all',tab='all',compare=[],current=0,lastFocus=null;
+const FAMILIES=['all','blue','green','teal','purple','warm','neutral'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('#fam').innerHTML=FAMILIES.map(f=>`<button type="button" data-fam="${f}" aria-pressed="${f==='all'}">${f==='all'?'All colours':cap(f)}</button>`).join('');
+
+function badge(s){return s.pass?`<span class="pill pass" title="Lowest pair: ${s.worst.label}">AA pass · lowest ${s.lowest.toFixed(1)}:1</span>`:`<span class="pill fail">Fails AA: ${s.worst.label}</span>`}
+
+function renderGallery(){
+  const list=SCHEMES.filter(s=>(tab==='all'||starred.has(s.name))&&(mode==='all'||s.mode===mode)&&(family==='all'||s.family===family));
+  $('#short-n').textContent=starred.size;
+  $('#count').textContent=`Showing ${list.length} of ${SCHEMES.length}`;
+  if(!list.length){$('#grid').innerHTML=`<div class="empty"><b>${tab==='short'?'Your shortlist is empty':'No schemes match'}</b>${tab==='short'?'Press the star on any scheme to add it here. Your shortlist is saved in this browser.':'Try another filter.'}</div>`;return}
+  $('#grid').innerHTML=list.map(s=>`
+    <article class="card ${compare.includes(s.i)?'sel':''}" data-i="${s.i}">
+      <button type="button" class="card-open" data-open="${s.i}" aria-label="Open full preview of ${s.name}"><div class="mini" data-vars="${s.i}">${miniHTML()}</div></button>
+      <div class="card-body">
+        <div class="card-top"><h2><span class="num">#${s.i+1}</span>${s.name}</h2><button type="button" class="cbtn ico-btn star" data-star="${s.i}" aria-pressed="${starred.has(s.name)}" aria-label="${starred.has(s.name)?'Remove '+s.name+' from':'Add '+s.name+' to'} shortlist"><svg aria-hidden="true"><use href="#i-star"/></svg></button></div>
+        <p class="mood">${s.mood}</p>
+        <div class="sw" aria-hidden="true">${TOKENS.map(k=>`<i style="background:${s.c[k]}" title="${k} ${s.c[k]}"></i>`).join('')}</div>
+        <div class="meta"><span class="pill">Based on ${s.based}</span><span class="pill">${cap(s.family)}</span>${s.adj?`<span class="pill" title="Changed for contrast: ${s.adj}">${s.adj.split(',').length} colour${s.adj.split(',').length>1?'s':''} tuned for AA</span>`:'<span class="pill">Original colours</span>'}${badge(s)}</div>
+        <div class="card-act">
+          <label class="cmp"><input type="checkbox" data-cmp="${s.i}" ${compare.includes(s.i)?'checked':''} ${!compare.includes(s.i)&&compare.length>=3?'disabled':''}>Compare</label>
+          <button type="button" class="cbtn" data-open="${s.i}">Preview</button>
+          <button type="button" class="cbtn dark" data-pick="${s.i}">Pick this scheme</button>
+        </div>
+      </div>
+    </article>`).join('');
+  $$('[data-vars]').forEach(el=>applyVars(el,SCHEMES[+el.dataset.vars]));
+}
+function renderCbar(){
+  const n=compare.length;$('#cbar').classList.toggle('show',n>0);
+  $('#cbar-txt').textContent=`${n} of 3 ticked: ${compare.map(i=>SCHEMES[i].name).join(', ')}`;
+  $('#cbar-go').disabled=n<2;
+}
+
+/* switching views */
+function show(v){['gallery','preview','compare'].forEach(x=>$('#v-'+x).hidden=x!==v);$('#cbar').style.display=v==='gallery'?'':'none';window.scrollTo(0,0)}
+function openPreview(i){
+  current=(i+SCHEMES.length)%SCHEMES.length;const s=SCHEMES[current];
+  $('#pv-title').innerHTML=`#${current+1} ${s.name}<small>${cap(s.mode)} · ${cap(s.family)} · ${s.pass?'AA pass, lowest '+s.lowest.toFixed(1)+':1':'fails AA'} · use ← → to move between schemes</small>`;
+  $('#pv-star').setAttribute('aria-pressed',starred.has(s.name));
+  const box=$('#pv-box');box.innerHTML='';mountSample(box,s,'pv');
+  if($('#v-preview').hidden){show('preview')}
+  $('#pv-title').focus({preventScroll:true});
+}
+function openCompare(){
+  const box=$('#cmp-box');box.innerHTML='';
+  compare.forEach(i=>{const s=SCHEMES[i];const col=document.createElement('div');col.className='cmpcol';col.innerHTML=`<h3>#${i+1} ${s.name} ${badge(s)}</h3>`;box.appendChild(col);mountSample(col,s,'c'+i)});
+  show('compare');$('#cmp-title').focus({preventScroll:true});
+}
+function back(){show('gallery');renderGallery();const t=lastFocus&&document.querySelector(`[data-open="${lastFocus}"]`);if(t)t.focus()}
+
+/* =====================================================================
+   PART 7: PICK DIALOG (export CSS / Tailwind / table / contrast)
+   ===================================================================== */
+let pickI=0,pickT='css';
+const kebab=k=>k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase());
+function cssBlock(s){return `/* ${s.name} (${s.mode}) for AI Interview Coach */\n:root {\n${TOKENS.map(k=>`  --${kebab(k)}: ${s.c[k]};`).join('\n')}\n\n  /* derived: badge tints and hover */\n${['successBg','warningBg','dangerBg','infoBg','primaryHover'].map(k=>`  --${kebab(k)}: ${s.c[k]};`).join('\n')}\n}`}
+function twBlock(s){return `// tailwind.config.js (${s.name})\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n${TOKENS.map(k=>`        '${kebab(k)}': '${s.c[k]}',`).join('\n')}\n        'success-bg': '${s.c.successBg}',\n        'warning-bg': '${s.c.warningBg}',\n        'danger-bg': '${s.c.dangerBg}',\n        'info-bg': '${s.c.infoBg}',\n      },\n    },\n  },\n};`}
+function tableText(s){return 'Token\tHex\n'+TOKENS.map(k=>`${k}\t${s.c[k]}`).join('\n')}
+function renderPick(){
+  const s=SCHEMES[pickI];
+  $$('#pick-tabs [data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===pickT));
+  let h='';
+  if(pickT==='css')h=`<div class="row-between"><span>Paste into your global stylesheet.</span><button type="button" class="cbtn dark" data-copy="css">Copy CSS</button></div><pre><code>${cssBlock(s)}</code></pre>`;
+  if(pickT==='tw')h=`<div class="row-between"><span>Then use classes like <code>bg-surface</code>, <code>text-text-muted</code>, <code>bg-primary</code>.</span><button type="button" class="cbtn dark" data-copy="tw">Copy Tailwind</button></div><pre><code>${twBlock(s)}</code></pre>`;
+  if(pickT==='table')h=`<div class="row-between"><span>Click a hex value's button to copy just that colour.</span><button type="button" class="cbtn dark" data-copy="table">Copy whole table</button></div><div class="tbl-wrap"><table class="ct"><thead><tr><th>Token</th><th>Hex</th><th></th></tr></thead><tbody>${TOKENS.map(k=>`<tr><td><span class="chip" style="background:${s.c[k]}"></span>${k}</td><td><code>${s.c[k]}</code></td><td class="r"><button type="button" class="cbtn" data-hex="${s.c[k]}" aria-label="Copy ${k} ${s.c[k]}">Copy</button></td></tr>`).join('')}</tbody></table></div>`;
+  if(pickT==='contrast')h=`<p style="margin:0">${s.pass?'Every pair meets WCAG AA.':'Some pairs fail WCAG AA.'} 4.5:1 is needed for normal text, 3:1 for borders, icons and focus rings.</p><div class="tbl-wrap"><table class="ct"><thead><tr><th>Pair</th><th>Colours</th><th class="r">Ratio</th><th class="r">Needs</th><th>Result</th></tr></thead><tbody>${s.res.map(x=>`<tr><td>${x.label}</td><td><span class="chip" style="background:${s.c[x.fg]}"></span><span class="chip" style="background:${s.c[x.bg]}"></span></td><td class="r">${x.r.toFixed(2)}:1</td><td class="r">${x.min}:1</td><td>${x.r>=x.min?'✓ Pass':'✗ Fail'}</td></tr>`).join('')}</tbody></table></div>`;
+  $('#pick-panel').innerHTML=h;
+}
+function openPick(i){pickI=i;pickT='css';$('#pick-title').textContent=`Pick #${i+1} ${SCHEMES[i].name}`;renderPick();$('#pick').showModal()}
+
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2000)};
+async function copyText(txt){
+  try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}
+  catch(e){ // fallback for browsers that block the clipboard API
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();
+    toast(ok?'Copied to clipboard':'Copy was blocked: select the text and press Ctrl+C');
+  }
+}
+
+/* =====================================================================
+   PART 8: EVENTS
+   ===================================================================== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,input');if(!t)return;
+  if(t.dataset.open){lastFocus=t.dataset.open;openPreview(+t.dataset.open);return}
+  if(t.dataset.pick){openPick(+t.dataset.pick);return}
+  if(t.dataset.star){const s=SCHEMES[+t.dataset.star];starred.has(s.name)?starred.delete(s.name):starred.add(s.name);store.set([...starred]);renderGallery();const b=document.querySelector(`[data-star="${t.dataset.star}"]`);if(b)b.focus();return}
+  if(t.dataset.cmp){const i=+t.dataset.cmp;compare=t.checked?[...compare,i].slice(0,3):compare.filter(x=>x!==i);renderGallery();renderCbar();const b=document.querySelector(`[data-cmp="${i}"]`);if(b)b.focus();return}
+  if(t.dataset.mode){mode=t.dataset.mode;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b===t));renderGallery();return}
+  if(t.dataset.fam){family=t.dataset.fam;$$('[data-fam]').forEach(b=>b.setAttribute('aria-pressed',b===t));renderGallery();return}
+  if(t.dataset.back!==undefined){back();return}
+  if(t.dataset.t){pickT=t.dataset.t;renderPick();return}
+  if(t.dataset.copy){const s=SCHEMES[pickI];copyText(t.dataset.copy==='css'?cssBlock(s):t.dataset.copy==='tw'?twBlock(s):tableText(s));return}
+  if(t.dataset.hex){copyText(t.dataset.hex);return}
+});
+$('#tab-all').onclick=()=>{tab='all';$('#tab-all').setAttribute('aria-selected','true');$('#tab-short').setAttribute('aria-selected','false');renderGallery()};
+$('#tab-short').onclick=()=>{tab='short';$('#tab-short').setAttribute('aria-selected','true');$('#tab-all').setAttribute('aria-selected','false');renderGallery()};
+$('#pv-prev').onclick=()=>openPreview(current-1);
+$('#pv-next').onclick=()=>openPreview(current+1);
+$('#pv-pick').onclick=()=>openPick(current);
+$('#pv-star').onclick=()=>{const s=SCHEMES[current];starred.has(s.name)?starred.delete(s.name):starred.add(s.name);store.set([...starred]);$('#pv-star').setAttribute('aria-pressed',starred.has(s.name))};
+$('#cbar-go').onclick=openCompare;
+$('#cbar-clear').onclick=()=>{compare=[];renderGallery();renderCbar()};
+$('#pick-close').onclick=()=>$('#pick').close();
+$('#pick').addEventListener('click',e=>{if(e.target===$('#pick'))$('#pick').close()});
+// left and right arrow keys move between schemes in the full preview (not while typing)
+document.addEventListener('keydown',e=>{
+  if($('#v-preview').hidden||$('#pick').open)return;
+  if(e.target.closest('input,textarea,select,[contenteditable]'))return;
+  if(e.key==='ArrowLeft')openPreview(current-1);
+  if(e.key==='ArrowRight')openPreview(current+1);
+  if(e.key==='Escape')back();
+});
+
+renderGallery();renderCbar();
+// Log any failures to the console so problems are never hidden
+SCHEMES.filter(s=>!s.pass).forEach(s=>console.warn('Contrast fail:',s.name,s.res.filter(x=>x.r<x.min).map(x=>x.label)));
+}
+</script>
+</body>
+</html>
